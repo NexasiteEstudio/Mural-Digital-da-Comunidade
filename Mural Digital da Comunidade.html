@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="description" content="Mural digital de avisos para eventos comunitários" />
+  <title>Mural Digital da Comunidade</title>
+
+  <!-- Tailwind e animações -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+  <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-color: #000000;
+      --secondary-color: #333333;
+      --accent-color: #666666;
+    }
+    
+    body {
+      background: linear-gradient(135deg, #f8f8f8, #e8e8e8);
+      color: #1a1a1a;
+      font-family: 'Poppins', sans-serif;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    .events-background {
+      position: relative;
+      min-height: 500px;
+      width: 100%;
+      overflow: hidden;
+    }
+    
+    .background-meteors {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    
+    .events-content {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .content-wrapper {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .notice-card {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 1rem;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border: 1px solid #e0e0e0;
+      backdrop-filter: blur(10px);
+    }
+    
+    .notice-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      /* REMOVIDO: filter: grayscale(100%); */
+    }
+    
+    .notice-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12);
+    }
+    
+    #installBtn, #backToTop {
+      transition: all 0.3s ease;
+    }
+    
+    #installBtn:hover, #backToTop:hover {
+      transform: scale(1.15);
+    }
+    
+    /* Estilo para o rodapé animado */
+    .footer-animated {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+    }
+    
+    .footer-animated::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23000000" fill-opacity="0.3" d="M0,128L48,144C96,160,192,192,288,186.7C384,181,480,139,576,138.7C672,139,768,181,864,192C960,203,1056,181,1152,165.3C1248,149,1344,139,1392,133.3L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+      background-size: cover;
+      animation: wave 15s linear infinite;
+      z-index: 0;
+    }
+    
+    @keyframes wave {
+      0% {
+        transform: translateX(0) translateY(0);
+      }
+      25% {
+        transform: translateX(-5%) translateY(-2%);
+      }
+      50% {
+        transform: translateX(0) translateY(0);
+      }
+      75% {
+        transform: translateX(5%) translateY(2%);
+      }
+      100% {
+        transform: translateX(0) translateY(0);
+      }
+    }
+    
+    .footer-content {
+      position: relative;
+      z-index: 1;
+    }
+    
+    /* Estilo para a barra de progresso */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0%;
+      height: 4px;
+      background: linear-gradient(to right, #000000, #333333);
+      z-index: 1000;
+      transition: width 0.3s ease;
+    }
+    
+    /* Estilo para o contador de eventos */
+    .event-counter {
+      background: linear-gradient(135deg, #000000, #333333);
+      color: white;
+      border-radius: 50%;
+      width: 80px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    }
+    
+    /* Estilo para o calendário */
+    .calendar-day {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    
+    .calendar-day:hover {
+      background-color: #e0e0e0;
+    }
+    
+    .calendar-day.event {
+      background-color: #000000;
+      color: white;
+    }
+    
+    .calendar-day.has-event::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 6px;
+      height: 6px;
+      background-color: #000;
+      border-radius: 50%;
+    }
+    
+    .calendar-day.event.has-event::after {
+      background-color: #fff;
+    }
+    
+    /* Estilo para a barra de pesquisa */
+    .search-bar {
+      background: white;
+      border-radius: 50px;
+      padding: 0.75rem 1.5rem;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+    
+    .search-bar:focus-within {
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      border-color: #000;
+    }
+    
+    .search-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+    }
+    
+    .search-input::placeholder {
+      color: #9ca3af;
+    }
+    
+    /* Animação para elementos flutuantes */
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+    
+    .floating {
+      animation: float 5s ease-in-out infinite;
+    }
+    
+    /* Estilo para o efeito de meteoros */
+    .meteor {
+      position: absolute;
+      width: 2px;
+      height: 100px;
+      background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.8), transparent);
+      border-radius: 50%;
+      box-shadow: 0 0 20px 2px rgba(255, 255, 255, 0.6);
+      animation: meteorFall linear infinite;
+      opacity: 0;
+    }
+    
+    @keyframes meteorFall {
+      0% {
+        transform: translateY(-100px) translateX(0) rotate(45deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100vh) translateX(500px) rotate(45deg);
+        opacity: 0;
+      }
+    }
+    
+    /* Estilo para a lista de participantes */
+    .participants-list {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s ease;
+    }
+    
+    .participants-list.show {
+      max-height: 200px;
+    }
+    
+    .participant-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    
+    /* Estilo para o formulário de adicionar evento */
+    .add-event-form {
+      background: white;
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e0e0e0;
+      max-width: 500px;
+      width: 90%;
+    }
+    
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: #333;
+    }
+    
+    .form-input {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #e0e0e0;
+      border-radius: 0.5rem;
+      transition: border-color 0.3s ease;
+    }
+    
+    .form-input:focus {
+      outline: none;
+      border-color: #000;
+    }
+    
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.7);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .modal-content {
+      background: white;
+      border-radius: 1rem;
+      padding: 2rem;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    /* Animações do rodapé */
+    @keyframes footerFloat {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-5px);
+      }
+    }
+    
+    .footer-animated {
+      animation: footerFloat 4s ease-in-out infinite;
+    }
+    
+    /* Botão de adicionar no calendário */
+    .add-to-calendar-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 10;
+    }
+    
+    .add-to-calendar-btn:hover {
+      background: rgba(0, 0, 0, 0.9);
+      transform: scale(1.1);
+    }
+    
+    /* Botão de lixeira */
+    .delete-event-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(239, 68, 68, 0.8);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      opacity: 0;
+      z-index: 5;
+    }
+    
+    .notice-card:hover .delete-event-btn {
+      opacity: 1;
+    }
+    
+    .delete-event-btn:hover {
+      background: rgba(220, 38, 38, 0.9);
+      transform: scale(1.1);
+    }
+    
+    /* Imagem de fallback para eventos sem imagem válida */
+    .fallback-image {
+      background: linear-gradient(135deg, #000000, #333333);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.5rem;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen overflow-x-hidden">
+
+  <!-- Barra de progresso -->
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- Conteúdo Principal -->
+  <div class="content-wrapper">
+    <!-- Cabeçalho -->
+    <header class="text-center py-10 bg-gradient-to-r from-black to-gray-800 text-white shadow-lg relative">
+      <h1 class="text-4xl md:text-5xl font-bold mb-2 animate__animated animate__fadeInDown">
+        Mural Digital da Comunidade
+      </h1>
+      <p class="text-lg md:text-xl animate__animated animate__fadeInUp">
+        Fique por dentro dos eventos e novidades da nossa comunidade!
+      </p>
+      
+      <!-- Barra de pesquisa elegante e funcional -->
+      <div class="max-w-2xl mx-auto mt-6">
+        <div class="search-bar flex items-center">
+          <i data-feather="search" class="text-gray-400 mr-3"></i>
+          <input type="text" id="searchInput" placeholder="Pesquisar eventos por título, descrição ou local..." class="search-input">
+          <button id="clearSearch" class="ml-2 text-gray-400 hover:text-gray-600 transition hidden">
+            <i data-feather="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <div id="searchResults" class="mt-2 text-sm text-gray-600 hidden">
+          <span id="resultsCount">0</span> eventos encontrados
+        </div>
+      </div>
+    </header>
+
+    <!-- Seção de estatísticas -->
+    <section class="container mx-auto px-4 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        <div class="bg-white rounded-xl p-6 shadow-lg text-center border border-gray-200" data-aos="fade-up">
+          <div class="event-counter mx-auto mb-4">
+            <span id="totalEvents">0</span>
+          </div>
+          <h3 class="text-xl font-semibold text-gray-800">Eventos Ativos</h3>
+          <p class="text-gray-600">Participação da comunidade</p>
+        </div>
+        
+        <div class="bg-white rounded-xl p-6 shadow-lg text-center border border-gray-200" data-aos="fade-up" data-aos-delay="100">
+          <div class="event-counter mx-auto mb-4 bg-gradient-to-r from-gray-700 to-gray-900">
+            <span id="upcomingEvents">0</span>
+          </div>
+          <h3 class="text-xl font-semibold text-gray-800">Próximos Eventos</h3>
+          <p class="text-gray-600">Prepare-se para participar</p>
+        </div>
+        
+        <div class="bg-white rounded-xl p-6 shadow-lg text-center border border-gray-200" data-aos="fade-up" data-aos-delay="200">
+          <div class="event-counter mx-auto mb-4 bg-gradient-to-r from-gray-500 to-gray-700">
+            <span id="pastEvents">0</span>
+          </div>
+          <h3 class="text-xl font-semibold text-gray-800">Eventos Realizados</h3>
+          <p class="text-gray-600">Sucesso garantido</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção de eventos com meteoros de fundo -->
+    <div class="events-background">
+      <div class="background-meteors" id="meteorsContainer"></div>
+      <div class="events-content container mx-auto px-4 py-10">
+        <div class="flex justify-between items-center mb-8">
+          <h2 class="text-3xl font-bold text-gray-800">Próximos Eventos</h2>
+          <div class="flex gap-2">
+            <button id="filterAll" class="px-4 py-2 bg-black text-white rounded-full text-sm font-medium">Todos</button>
+            <button id="filterThisMonth" class="px-4 py-2 bg-white text-black border border-black rounded-full text-sm font-medium">Este Mês</button>
+            <button id="filterNextMonth" class="px-4 py-2 bg-white text-black border border-black rounded-full text-sm font-medium">Próximo Mês</button>
+          </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="eventsContainer" data-aos="fade-up">
+          <!-- Eventos serão carregados aqui via JavaScript -->
+        </div>
+        
+        <div id="noEventsMessage" class="text-center py-10 hidden">
+          <i data-feather="calendar" class="w-16 h-16 mx-auto text-gray-400 mb-4"></i>
+          <h3 class="text-2xl font-bold text-gray-600 mb-2">Nenhum evento encontrado</h3>
+          <p class="text-gray-500">Tente ajustar sua pesquisa ou filtros</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Seção de calendário -->
+    <section class="container mx-auto px-4 py-10 bg-white rounded-xl shadow-lg my-10 border border-gray-200 relative">
+      <button id="addEventBtn" class="add-to-calendar-btn" title="Adicionar evento">
+        <i data-feather="plus"></i>
+      </button>
+      
+      <h2 class="text-3xl font-bold text-center mb-8">Calendário de Eventos</h2>
+      <div class="max-w-md mx-auto bg-gray-50 p-6 rounded-xl shadow-inner">
+        <div class="flex justify-between items-center mb-4">
+          <button id="prevMonth" class="p-2 rounded-full hover:bg-gray-200 transition">
+            <i data-feather="chevron-left"></i>
+          </button>
+          <h3 id="currentMonth" class="text-xl font-semibold">Junho 2025</h3>
+          <button id="nextMonth" class="p-2 rounded-full hover:bg-gray-200 transition">
+            <i data-feather="chevron-right"></i>
+          </button>
+        </div>
+        <div class="grid grid-cols-7 gap-2 text-center mb-2">
+          <div class="font-medium text-gray-500">Dom</div>
+          <div class="font-medium text-gray-500">Seg</div>
+          <div class="font-medium text-gray-500">Ter</div>
+          <div class="font-medium text-gray-500">Qua</div>
+          <div class="font-medium text-gray-500">Qui</div>
+          <div class="font-medium text-gray-500">Sex</div>
+          <div class="font-medium text-gray-500">Sáb</div>
+        </div>
+        <div id="calendarDays" class="grid grid-cols-7 gap-2 text-center">
+          <!-- Dias do calendário serão gerados via JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Botões flutuantes -->
+    <div class="fixed bottom-6 right-6 z-50 flex flex-col gap-3">
+      <button id="installBtn" class="hidden bg-gradient-to-r from-black to-gray-800 text-white p-4 rounded-full shadow-xl hover:scale-110 transition floating">
+        <i data-feather="download"></i>
+      </button>
+      <button id="backToTop" class="hidden bg-gradient-to-r from-black to-gray-800 text-white p-4 rounded-full shadow-xl hover:scale-110 transition">
+        <i data-feather="arrow-up"></i>
+      </button>
+    </div>
+
+    <!-- Rodapé animado -->
+    <footer class="footer-animated text-white py-12 mt-10 relative">
+      <div class="footer-content container mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div class="md:col-span-2">
+            <h3 class="text-2xl font-bold mb-4">Mural Digital da Comunidade</h3>
+            <p class="mb-4">Conectando pessoas através de eventos e atividades comunitárias. Junte-se a nós para construir uma comunidade mais unida e participativa.</p>
+            <div class="flex gap-4">
+              <a href="#" class="bg-white/20 p-2 rounded-full hover:bg-white/30 transition">
+                <i data-feather="facebook"></i>
+              </a>
+              <a href="#" class="bg-white/20 p-2 rounded-full hover:bg-white/30 transition">
+                <i data-feather="instagram"></i>
+              </a>
+              <a href="#" class="bg-white/20 p-2 rounded-full hover:bg-white/30 transition">
+                <i data-feather="twitter"></i>
+              </a>
+            </div>
+          </div>
+          
+          <div>
+            <h4 class="text-lg font-semibold mb-4">Links Rápidos</h4>
+            <ul class="space-y-2">
+              <li><a href="#" class="hover:text-gray-300 transition">Eventos</a></li>
+              <li><a href="#" class="hover:text-gray-300 transition">Calendário</a></li>
+              <li><a href="#" class="hover:text-gray-300 transition">Sobre Nós</a></li>
+              <li><a href="#" class="hover:text-gray-300 transition">Contato</a></li>
+            </ul>
+          </div>
+          
+          <div>
+            <h4 class="text-lg font-semibold mb-4">Contato</h4>
+            <ul class="space-y-2">
+              <li class="flex items-center gap-2">
+                <i data-feather="mail" class="w-4 h-4"></i>
+                <span>contato@comunidade.org</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <i data-feather="phone" class="w-4 h-4"></i>
+                <span>(11) 99999-9999</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <i data-feather="map-pin" class="w-4 h-4"></i>
+                <span>Rua Exemplo, 123</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="border-t border-white/20 mt-8 pt-6 text-center">
+          <p>© 2025 Mural Digital da Comunidade,</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal de adicionar evento -->
+  <div id="addEventModal" class="modal">
+    <div class="modal-content add-event-form">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-2xl font-bold">Adicionar Novo Evento</h3>
+        <button id="closeAddEventModal" class="p-1 rounded-full hover:bg-gray-200 transition">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+      
+      <form id="eventForm">
+        <div class="form-group">
+          <label class="form-label" for="eventTitle">Título do Evento *</label>
+          <input type="text" id="eventTitle" class="form-input" required>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label" for="eventDate">Data do Evento *</label>
+          <input type="date" id="eventDate" class="form-input" required>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label" for="eventLocation">Local *</label>
+          <input type="text" id="eventLocation" class="form-input" required>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label" for="eventDescription">Descrição *</label>
+          <textarea id="eventDescription" class="form-input" rows="3" required></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label" for="eventImage">URL da Imagem</label>
+          <input type="url" id="eventImage" class="form-input" placeholder="https://example.com/imagem.jpg">
+          <p class="text-xs text-gray-500 mt-1">Deixe em branco para usar uma imagem padrão</p>
+        </div>
+        
+        <div class="flex justify-end gap-3 mt-6">
+          <button type="button" id="cancelEvent" class="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition">
+            Cancelar
+          </button>
+          <button type="submit" class="px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition">
+            Adicionar Evento
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+  <script>
+    feather.replace();
+    AOS.init({ duration: 800, once: true });
+
+    // Elementos DOM
+    const progressBar = document.getElementById('progressBar');
+    const backToTop = document.getElementById('backToTop');
+    const installBtn = document.getElementById('installBtn');
+    const addEventBtn = document.getElementById('addEventBtn');
+    const addEventModal = document.getElementById('addEventModal');
+    const closeAddEventModal = document.getElementById('closeAddEventModal');
+    const cancelEvent = document.getElementById('cancelEvent');
+    const eventForm = document.getElementById('eventForm');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearch = document.getElementById('clearSearch');
+    const searchResults = document.getElementById('searchResults');
+    const resultsCount = document.getElementById('resultsCount');
+    const eventsContainer = document.getElementById('eventsContainer');
+    const noEventsMessage = document.getElementById('noEventsMessage');
+    const filterAll = document.getElementById('filterAll');
+    const filterThisMonth = document.getElementById('filterThisMonth');
+    const filterNextMonth = document.getElementById('filterNextMonth');
+    const calendarDays = document.getElementById('calendarDays');
+    const currentMonth = document.getElementById('currentMonth');
+    const prevMonthBtn = document.getElementById('prevMonth');
+    const nextMonthBtn = document.getElementById('nextMonth');
+    const meteorsContainer = document.getElementById('meteorsContainer');
+    const totalEventsElement = document.getElementById('totalEvents');
+    const upcomingEventsElement = document.getElementById('upcomingEvents');
+    const pastEventsElement = document.getElementById('pastEvents');
+
+    // Sistema de armazenamento de eventos e participantes
+    let events = JSON.parse(localStorage.getItem('communityEvents')) || [];
+    let participants = JSON.parse(localStorage.getItem('eventParticipants')) || {};
+    let currentFilter = 'all';
+    let currentSearchTerm = '';
+    
+    // Função para verificar se uma URL de imagem é válida
+    function checkImage(url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(true);
+        img.onerror = () => resolve(false);
+        img.src = url;
+      });
+    }
+    
+    // Função para obter uma imagem padrão baseada no título do evento
+    function getDefaultImage(title) {
+      const defaultImages = {
+        'Festa Junina': 'https://assets.multiplan.com.br/Multiplan/filer_public/c7/dd/c7dd4766-15e0-43fc-8dfd-9f40215a2b97/dicas-de-como-fazer-uma-festa-junina.jpg?ims=1920x',
+        'Torneio de Futebol': 'https://footie.com.br/wp-content/uploads/2021/02/Qual-o-melhor-formato-para-seu-campeonato-de-futebol-amador.png',
+        'Workshop': 'https://media.licdn.com/dms/image/v2/C4D12AQFhMZLlwOa-Ew/article-cover_image-shrink_600_2000/article-cover_image-shrink_600_2000/0/1557082284019?e=2147483647&v=beta&t=a9fUaiIAxszwD7GLGos82MCmXJjjkBYDP-fj9TF7KDc',
+        'Feira de Ciências das Escolas': 'https://www.sescdf.com.br/documents/20123/287712/semana-de-cincias-edusesc_51702316266_o.jpg/424ce494-ad96-cd84-e4ed-e980bb025a5c',
+  
+      };
+      
+      // Verificar se há uma imagem padrão para o tipo de evento
+      for (const [key, value] of Object.entries(defaultImages)) {
+        if (title.toLowerCase().includes(key.toLowerCase())) {
+          return value;
+        }
+      }
+      
+      return defaultImages.default;
+    }
+    
+    // Inicializar eventos padrão se não existirem
+    if (events.length === 0) {
+      events = [
+        {
+          id: 1,
+          title: "Festa Junina 2025",
+          date: "2025-06-24",
+          location: "Quadra da Escola",
+          description: "Comidas típicas, quadrilha e muito forró! 🎉",
+          image: "https://images.unsplash.com/photo-1597074866923-dc0589150358?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+          category: "this-month"
+        },
+        {
+          id: 2,
+          title: "Torneio de Futebol Comunitário",
+          date: "2025-06-22",
+          location: "Campo do Bairro",
+          description: "Competição amigável entre times da comunidade. Traga sua família! ⚽",
+          image: "https://images.unsplash.com/photo-1575361204480-aadea25e6e68?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+          category: "this-month"
+        },
+        {
+          id: 3,
+          title: "Workshop de Inclusão Digital",
+          date: "2025-06-17",
+          location: "Biblioteca Municipal",
+          description: "Aulas básicas de informática para a terceira idade. 💻",
+          image: "https://images.unsplash.com/photo-1515187029135-18ee286d815b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+          category: "this-month"
+        }
+      ];
+      localStorage.setItem('communityEvents', JSON.stringify(events));
+    }
+    
+    // Inicializar participantes para cada evento se não existirem
+    events.forEach(event => {
+      if (!participants[event.id]) {
+        participants[event.id] = [];
+      }
+    });
+    localStorage.setItem('eventParticipants', JSON.stringify(participants));
+
+    // Função para deletar um evento
+    function deleteEvent(eventId) {
+      if (confirm('Tem certeza que deseja excluir este evento?')) {
+        // Remover evento da lista
+        events = events.filter(event => event.id !== eventId);
+        localStorage.setItem('communityEvents', JSON.stringify(events));
+        
+        // Remover participantes do evento
+        delete participants[eventId];
+        localStorage.setItem('eventParticipants', JSON.stringify(participants));
+        
+        // Renderizar eventos atualizados
+        renderEvents();
+        renderCalendar();
+        
+        alert('Evento excluído com sucesso!');
+      }
+    }
+
+    // Função para adicionar um participante
+    function addParticipant(eventId, name) {
+      if (!participants[eventId]) {
+        participants[eventId] = [];
+      }
+      
+      // Verificar se o participante já existe
+      if (!participants[eventId].includes(name)) {
+        participants[eventId].push(name);
+        localStorage.setItem('eventParticipants', JSON.stringify(participants));
+        updateParticipantsList(eventId);
+        return true;
+      }
+      return false;
+    }
+
+    // Função para atualizar a lista de participantes na UI
+    function updateParticipantsList(eventId) {
+      const participantsContainer = document.querySelector(`#participants-${eventId} .participants-container`);
+      if (!participantsContainer) return;
+      
+      participantsContainer.innerHTML = '';
+      
+      if (participants[eventId] && participants[eventId].length > 0) {
+        participants[eventId].forEach(participant => {
+          const participantItem = document.createElement('div');
+          participantItem.className = 'participant-item';
+          participantItem.innerHTML = `
+            <span>${participant}</span>
+            <button class="text-red-500 hover:text-red-700 remove-participant" data-event-id="${eventId}" data-participant="${participant}">
+              <i data-feather="x" class="w-4 h-4"></i>
+            </button>
+          `;
+          participantsContainer.appendChild(participantItem);
+        });
+        
+        // Mostrar a lista de participantes
+        document.getElementById(`participants-${eventId}`).classList.add('show');
+        
+        // Atualizar ícones Feather
+        feather.replace();
+        
+        // Adicionar event listeners para os botões de remover
+        document.querySelectorAll(`.remove-participant[data-event-id="${eventId}"]`).forEach(btn => {
+          btn.addEventListener('click', function() {
+            const eventId = this.getAttribute('data-event-id');
+            const participant = this.getAttribute('data-participant');
+            removeParticipant(eventId, participant);
+          });
+        });
+      } else {
+        // Ocultar a lista de participantes se não houver participantes
+        document.getElementById(`participants-${eventId}`).classList.remove('show');
+      }
+    }
+
+    // Função para remover um participante
+    function removeParticipant(eventId, participantName) {
+      if (participants[eventId]) {
+        participants[eventId] = participants[eventId].filter(p => p !== participantName);
+        localStorage.setItem('eventParticipants', JSON.stringify(participants));
+        updateParticipantsList(eventId);
+      }
+    }
+
+    // Função para renderizar eventos
+    async function renderEvents() {
+      eventsContainer.innerHTML = '';
+      
+      // Filtrar eventos baseado na pesquisa e filtro atual
+      let filteredEvents = events.filter(event => {
+        // Aplicar filtro de categoria
+        if (currentFilter !== 'all' && event.category !== currentFilter) {
+          return false;
+        }
+        
+        // Aplicar pesquisa
+        if (currentSearchTerm) {
+          const searchLower = currentSearchTerm.toLowerCase();
+          return event.title.toLowerCase().includes(searchLower) ||
+                 event.description.toLowerCase().includes(searchLower) ||
+                 event.location.toLowerCase().includes(searchLower);
+        }
+        
+        return true;
+      });
+      
+      // Atualizar contador de resultados
+      resultsCount.textContent = filteredEvents.length;
+      
+      // Mostrar/ocultar mensagem de nenhum evento
+      if (filteredEvents.length === 0) {
+        noEventsMessage.classList.remove('hidden');
+        searchResults.classList.add('hidden');
+      } else {
+        noEventsMessage.classList.add('hidden');
+        searchResults.classList.remove('hidden');
+      }
+      
+      // Renderizar eventos
+      for (const event of filteredEvents) {
+        const eventDate = new Date(event.date);
+        const now = new Date();
+        const monthNames = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", 
+                           "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+        const eventMonth = monthNames[eventDate.getMonth()];
+        
+        // Verificar se a imagem do evento é válida
+        let eventImage = event.image;
+        if (eventImage) {
+          const isValid = await checkImage(eventImage);
+          if (!isValid) {
+            eventImage = getDefaultImage(event.title);
+          }
+        } else {
+          eventImage = getDefaultImage(event.title);
+        }
+        
+        const eventCard = document.createElement('div');
+        eventCard.className = 'notice-card';
+        eventCard.setAttribute('data-aos', 'zoom-in');
+        eventCard.setAttribute('data-category', event.category);
+        eventCard.setAttribute('data-event-id', event.id);
+        
+        eventCard.innerHTML = `
+          <button class="delete-event-btn" data-event-id="${event.id}" title="Excluir evento">
+            <i data-feather="trash-2" class="w-4 h-4"></i>
+          </button>
+          <img src="${eventImage}" alt="${event.title}" onerror="this.src='data:image/svg+xml;charset=utf-8,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 width%3D%22600%22 height%3D%22400%22 viewBox%3D%220 0 600 400%22%3E%3Crect fill%3D%22%23333%22 width%3D%22600%22 height%3D%22400%22%2F%3E%3Ctext fill%3D%22%23fff%22 font-family%3D%22sans-serif%22 font-size%3D%2230%22 dy%3D%2210.5%22 font-weight%3D%22bold%22 x%3D%2250%25%22 y%3D%2250%25%22 text-anchor%3D%22middle%22%3E${event.title}%3C%2Ftext%3E%3C%2Fsvg%3E'; this.alt='Imagem não disponível';" />
+          <div class="p-4">
+            <div class="flex justify-between items-start mb-2">
+              <h2 class="text-2xl font-bold text-gray-800">${event.title}</h2>
+              <span class="bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-0.5 rounded">${eventMonth}</span>
+            </div>
+            <p class="text-gray-600 mb-2"><i data-feather="calendar" class="inline mr-1 w-4 h-4"></i> <strong>Data:</strong> ${formatDate(event.date)}</p>
+            <p class="text-gray-600 mb-2"><i data-feather="map-pin" class="inline mr-1 w-4 h-4"></i> <strong>Local:</strong> ${event.location}</p>
+            <p class="text-gray-700 mb-4">${event.description}</p>
+            
+            <!-- Botão de Participar com armazenamento -->
+            <button class="w-full bg-black hover:bg-gray-800 text-white py-2 rounded-lg transition flex items-center justify-center gap-2 participate-btn" data-event-id="${event.id}">
+              <i data-feather="plus" class="w-4 h-4"></i> Participar
+            </button>
+            
+            <!-- Lista de participantes (inicialmente oculta) -->
+            <div class="participants-list mt-4" id="participants-${event.id}">
+              <h4 class="font-semibold mb-2">Participantes:</h4>
+              <div class="participants-container">
+                <!-- Participantes serão adicionados aqui via JavaScript -->
+              </div>
+            </div>
+          </div>
+        `;
+        
+        eventsContainer.appendChild(eventCard);
+      }
+      
+      // Atualizar ícones Feather
+      feather.replace();
+      
+      // Adicionar event listeners para os botões de participar
+      document.querySelectorAll('.participate-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const eventId = parseInt(this.getAttribute('data-event-id'));
+          const participantName = prompt('Digite seu nome para participar deste evento:');
+          
+          if (participantName && participantName.trim() !== '') {
+            if (addParticipant(eventId, participantName.trim())) {
+              alert(`Obrigado, ${participantName}! Sua participação foi registrada.`);
+            } else {
+              alert('Você já está participando deste evento!');
+            }
+          }
+        });
+      });
+      
+      // Adicionar event listeners para os botões de deletar
+      document.querySelectorAll('.delete-event-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const eventId = parseInt(this.getAttribute('data-event-id'));
+          deleteEvent(eventId);
+        });
+      });
+      
+      // Inicializar listas de participantes
+      filteredEvents.forEach(event => {
+        updateParticipantsList(event.id);
+      });
+      
+      // Atualizar contadores
+      updateEventCounters();
+    }
+
+    // Função para formatar data
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('pt-BR');
+    }
+
+    // Função para atualizar contadores de eventos
+    function updateEventCounters() {
+      const now = new Date();
+      const upcomingEvents = events.filter(event => new Date(event.date) >= now).length;
+      const pastEvents = events.filter(event => new Date(event.date) < now).length;
+      
+      totalEventsElement.textContent = events.length;
+      upcomingEventsElement.textContent = upcomingEvents;
+      pastEventsElement.textContent = pastEvents;
+    }
+
+    // Efeito de meteoros - CORRIGIDO
+    function createMeteors() {
+      // Limpar meteoros existentes
+      meteorsContainer.innerHTML = '';
+      
+      // Criar 25 meteoros
+      for (let i = 0; i < 25; i++) {
+        const meteor = document.createElement('div');
+        meteor.className = 'meteor';
+        
+        // Posição inicial aleatória
+        const startX = Math.random() * window.innerWidth;
+        const startY = Math.random() * -200;
+        
+        meteor.style.left = `${startX}px`;
+        meteor.style.top = `${startY}px`;
+        
+        // Duração e atraso aleatórios para efeito mais natural
+        const duration = 3 + Math.random() * 4;
+        const delay = Math.random() * 10;
+        
+        meteor.style.animation = `meteorFall ${duration}s linear ${delay}s infinite`;
+        
+        meteorsContainer.appendChild(meteor);
+      }
+    }
+
+    // Inicializar meteoros
+    createMeteors();
+
+    // Recriar meteoros quando a janela for redimensionada
+    window.addEventListener('resize', createMeteors);
+
+    // Barra de progresso
+    window.addEventListener('scroll', () => {
+      const winHeight = window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
+      const scrollTop = window.pageYOffset;
+      const scrollPercent = (scrollTop / (docHeight - winHeight)) * 100;
+      progressBar.style.width = scrollPercent + '%';
+      
+      // Botão voltar ao topo
+      if (window.scrollY > 200) backToTop.classList.remove('hidden');
+      else backToTop.classList.add('hidden');
+    });
+
+    backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    // Instalação PWA
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.classList.remove('hidden');
+    });
+
+    installBtn.addEventListener('click', async () => {
+      installBtn.classList.add('hidden');
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      console.log(`User response: ${outcome}`);
+      deferredPrompt = null;
+    });
+
+    // Modal de adicionar evento
+    addEventBtn.addEventListener('click', () => {
+      // Definir data padrão como hoje
+      const today = new Date();
+      const formattedDate = today.toISOString().split('T')[0];
+      document.getElementById('eventDate').value = formattedDate;
+      
+      addEventModal.style.display = 'flex';
+    });
+
+    closeAddEventModal.addEventListener('click', () => {
+      addEventModal.style.display = 'none';
+    });
+
+    cancelEvent.addEventListener('click', () => {
+      addEventModal.style.display = 'none';
+    });
+
+    // Formulário de adicionar evento
+    eventForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const title = document.getElementById('eventTitle').value;
+      const date = document.getElementById('eventDate').value;
+      const location = document.getElementById('eventLocation').value;
+      const description = document.getElementById('eventDescription').value;
+      let image = document.getElementById('eventImage').value;
+      
+      // Verificar se a imagem fornecida é válida
+      if (image) {
+        const isValid = await checkImage(image);
+        if (!isValid) {
+          alert('A URL da imagem não é válida. Usando imagem padrão.');
+          image = getDefaultImage(title);
+        }
+      } else {
+        image = getDefaultImage(title);
+      }
+      
+      // Determinar categoria baseada na data
+      const eventDate = new Date(date);
+      const now = new Date();
+      const nextMonth = new Date();
+      nextMonth.setMonth(now.getMonth() + 1);
+      
+      let category = 'next-month';
+      if (eventDate.getMonth() === now.getMonth() && eventDate.getFullYear() === now.getFullYear()) {
+        category = 'this-month';
+      }
+      
+      // Criar novo evento
+      const newEvent = {
+        id: Date.now(), // ID único baseado no timestamp
+        title,
+        date,
+        location,
+        description,
+        image,
+        category
+      };
+      
+      // Adicionar evento à lista
+      events.push(newEvent);
+      localStorage.setItem('communityEvents', JSON.stringify(events));
+      
+      // Inicializar lista de participantes para o novo evento
+      participants[newEvent.id] = [];
+      localStorage.setItem('eventParticipants', JSON.stringify(participants));
+      
+      // Fechar modal e resetar formulário
+      addEventModal.style.display = 'none';
+      eventForm.reset();
+      
+      // Renderizar eventos atualizados
+      renderEvents();
+      renderCalendar();
+      
+      alert('Evento adicionado com sucesso!');
+    });
+
+    // Fechar modais ao clicar fora
+    window.addEventListener('click', (e) => {
+      if (e.target === addEventModal) {
+        addEventModal.style.display = 'none';
+      }
+    });
+
+    // Sistema de pesquisa - 100% funcional
+    searchInput.addEventListener('input', (e) => {
+      currentSearchTerm = e.target.value.trim();
+      
+      // Mostrar/ocultar botão de limpar pesquisa
+      if (currentSearchTerm) {
+        clearSearch.classList.remove('hidden');
+      } else {
+        clearSearch.classList.add('hidden');
+      }
+      
+      // Aplicar pesquisa
+      renderEvents();
+    });
+
+    // Limpar pesquisa
+    clearSearch.addEventListener('click', () => {
+      searchInput.value = '';
+      currentSearchTerm = '';
+      clearSearch.classList.add('hidden');
+      renderEvents();
+    });
+
+    // Filtros de eventos
+    filterAll.addEventListener('click', () => {
+      currentFilter = 'all';
+      filterEvents('all');
+      updateActiveFilter(filterAll);
+    });
+
+    filterThisMonth.addEventListener('click', () => {
+      currentFilter = 'this-month';
+      filterEvents('this-month');
+      updateActiveFilter(filterThisMonth);
+    });
+
+    filterNextMonth.addEventListener('click', () => {
+      currentFilter = 'next-month';
+      filterEvents('next-month');
+      updateActiveFilter(filterNextMonth);
+    });
+
+    function filterEvents(category) {
+      currentFilter = category;
+      renderEvents();
+    }
+
+    function updateActiveFilter(activeButton) {
+      [filterAll, filterThisMonth, filterNextMonth].forEach(btn => {
+        if (btn === activeButton) {
+          btn.classList.remove('bg-white', 'text-black', 'border');
+          btn.classList.add('bg-black', 'text-white');
+        } else {
+          btn.classList.remove('bg-black', 'text-white');
+          btn.classList.add('bg-white', 'text-black', 'border', 'border-black');
+        }
+      });
+    }
+
+    // Calendário
+    let currentDate = new Date(2025, 5, 1); // Junho 2025
+
+    function renderCalendar() {
+      calendarDays.innerHTML = '';
+      
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+      
+      currentMonth.textContent = currentDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      
+      // Primeiro dia do mês
+      const firstDay = new Date(year, month, 1);
+      // Último dia do mês
+      const lastDay = new Date(year, month + 1, 0);
+      
+      // Dias do mês anterior para preencher o início
+      const prevMonthLastDay = new Date(year, month, 0).getDate();
+      const firstDayIndex = firstDay.getDay();
+      
+      // Dias do próximo mês para preencher o final
+      const lastDayIndex = lastDay.getDay();
+      const nextDays = 7 - lastDayIndex - 1;
+      
+      // Dias do mês anterior
+      for (let i = firstDayIndex; i > 0; i--) {
+        const dayElement = document.createElement('div');
+        dayElement.classList.add('calendar-day', 'text-gray-400');
+        dayElement.textContent = prevMonthLastDay - i + 1;
+        calendarDays.appendChild(dayElement);
+      }
+      
+      // Dias do mês atual
+      for (let i = 1; i <= lastDay.getDate(); i++) {
+        const dayElement = document.createElement('div');
+        dayElement.classList.add('calendar-day');
+        dayElement.textContent = i;
+        
+        // Verificar se há eventos neste dia
+        const hasEvent = events.some(event => {
+          const eventDate = new Date(event.date);
+          return eventDate.getDate() === i && 
+                 eventDate.getMonth() === month && 
+                 eventDate.getFullYear() === year;
+        });
+        
+        if (hasEvent) {
+          dayElement.classList.add('has-event');
+        }
+        
+        // Adicionar evento de clique para adicionar evento neste dia
+        dayElement.addEventListener('click', () => {
+          const selectedDate = new Date(year, month, i);
+          const formattedDate = selectedDate.toISOString().split('T')[0];
+          
+          // Preencher formulário com a data selecionada
+          document.getElementById('eventDate').value = formattedDate;
+          addEventModal.style.display = 'flex';
+        });
+        
+        calendarDays.appendChild(dayElement);
+      }
+      
+      // Dias do próximo mês
+      for (let i = 1; i <= nextDays; i++) {
+        const dayElement = document.createElement('div');
+        dayElement.classList.add('calendar-day', 'text-gray-400');
+        dayElement.textContent = i;
+        calendarDays.appendChild(dayElement);
+      }
+    }
+
+    prevMonthBtn.addEventListener('click', () => {
+      currentDate.setMonth(currentDate.getMonth() - 1);
+      renderCalendar();
+    });
+
+    nextMonthBtn.addEventListener('click', () => {
+      currentDate.setMonth(currentDate.getMonth() + 1);
+      renderCalendar();
+    });
+
+    // Inicializar calendário
+    renderCalendar();
+
+    // Inicializar eventos
+    renderEvents();
+
+    // Manifest dinâmico
+    const manifest = {
+      name: "Mural Digital da Comunidade",
+      short_name: "MuralDigital",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#000000",
+      theme_color: "#000000",
+      description: "Mural digital de avisos para eventos da comunidade.",
+      icons: [
+        {
+          src: "https://cdn-icons-png.flaticon.com/512/565/565547.png",
+          sizes: "192x192",
+          type: "image/png"
+        },
+        {
+          src: "https://cdn-icons-png.flaticon.com/512/565/565547.png",
+          sizes: "512x512",
+          type: "image/png"
+        }
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    const manifestURL = URL.createObjectURL(blob);
+    document.querySelector('link[rel="manifest"]').setAttribute('href', manifestURL);
+
+    // Service Worker embutido
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        const CACHE_NAME = "mural-digital-v1";
+        const urlsToCache = ["./"];
+        self.addEventListener("install", e => {
+          e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(urlsToCache)));
+        });
+        self.addEventListener("fetch", e => {
+          e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+        });
+      `;
+      const blobSW = new Blob([swCode], { type: "text/javascript" });
+      const swURL = URL.createObjectURL(blobSW);
+      navigator.serviceWorker.register(swURL);
+    }
+  </script>
+</body>
+</html>
